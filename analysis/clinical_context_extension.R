@@ -1,5 +1,5 @@
 suppressPackageStartupMessages({library(data.table);library(survival)})
-p <- Sys.getenv("LPS_OUTPUT_DIR", unset="outputs/population_study"); out <- file.path(p,'revision')
+p <- Sys.getenv("LPS_OUTPUT_DIR", unset="outputs/population_study"); out <- file.path(p,'supporting')
 x <- fread(file.path(p,'primary_analysis_cohort.csv'),colClasses=c(patient_id='character'))
 x[,id:=.I]
 r <- fread(Sys.getenv("SEER_EXPORT", unset="inputs/seer_export.tsv"),colClasses='character');setnames(r,paste0('v',1:23))

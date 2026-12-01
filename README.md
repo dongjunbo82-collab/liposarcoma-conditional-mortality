@@ -1,6 +1,6 @@
 # Statistical analysis code for conditional mortality in liposarcoma
 
-Version 1.0.0. This repository contains statistical analysis source code and its
+This repository contains statistical analysis source code and its
 technical documentation. It contains no SEER records, derived patient-level
 files, mortality-rate files, manuscript documents, figures, credentials, author
 contact information or institutional addresses. The creator label is collective
@@ -25,7 +25,7 @@ Intervals are pointwise; small groups can have limited support.
 ## Requirements
 
 Python 3.12 or later with packages in `requirements.txt`; R with data.table,
-survival, splines, ggplot2 and svglite. The development environment used R 4.6.1
+survival, splines, ggplot2, svglite and patchwork. The development environment used R 4.6.1
 and SEER*Stat 9.0.43.0 for export. Python scripts invoke `Rscript` on PATH;
 set `RSCRIPT` to another executable path if necessary. Dependency checks do not
 install software. No R or Python installation is bundled here.
@@ -72,16 +72,12 @@ python run_analysis.py --stage figures
 ```
 
 Alternatively, `python run_analysis.py --stage all` runs these stages in order.
-The primary and supporting nonparametric analyses use 1,000 bootstrap samples;
-standardization uses 500. Full models may take appreciable time. Random seeds
-are fixed in each script. Scripts intentionally retain assertions for the
-original cohort and event coding so a changed export fails visibly instead of
-silently producing apparently comparable results.
-
-`population_standardized.R` now reads the canonical primary cohort directly,
-rather than requiring an older redundant preprocessing export. This is a
-packaging change; variable mappings and statistical model specifications are
-retained. File locations and executable paths have also been parameterized.
+The primary estimates and the five-year joint-group analysis use 1,000
+bootstrap replicates. The paired crude site contrast uses the original
+shared primary draws. Joint-group standardization uses 1,000 separate
+replicates. The broader supporting standardization uses 500. Seeds are fixed.
+The `models` and `figures` stages use local outputs from `primary` and
+`secondary`. The figures are written to `figures/` under `LPS_OUTPUT_DIR`.
 
 ## Code map and verification
 
@@ -96,8 +92,7 @@ This computational verification is not independent clinical validation.
 
 Source code is released under the MIT License. Data providers retain all rights
 and restrictions over their own data; the software license does not cover them.
-Use `CITATION.cff` for a code citation. A DOI will be added only after the release
-has actually been archived and its DOI resolves.
+Cite the Git commit used for the current analysis. The DOI below identifies the archived version 1.0.0 snapshot.
 
 ## Archived release
 

@@ -1,7 +1,7 @@
 # Exploratory diagnosis-period check for every named histology-site group.
 # Preserve primary estimates; use shared patient resamples for paired contrasts.
 suppressPackageStartupMessages({library(data.table);library(survival)})
-p<-Sys.getenv("LPS_OUTPUT_DIR", unset="outputs/population_study");out<-file.path(p,'revision/cancer');dir.create(out,recursive=TRUE,showWarnings=FALSE)
+p<-Sys.getenv("LPS_OUTPUT_DIR", unset="outputs/population_study");out<-file.path(p,'supporting/diagnosis_period');dir.create(out,recursive=TRUE,showWarnings=FALSE)
 x<-fread(file.path(p,'primary_analysis_cohort.csv'));x[,id:=.I]
 src<-readLines('analysis/population_primary.R',warn=FALSE)
 i<-grep('^prep<-function',src);j<-grep('^groups<-list',src)
@@ -40,7 +40,7 @@ delta<-rbindlist(lapply(seq_along(groups),function(k){a<-2*k-1;b<-2*k
  estimate=100*(point[b,v]-point[a,v]),lower=100*quantile(vv,.025),upper=100*quantile(vv,.975))}))
 }))
 fwrite(res,file.path(out,'joint_period_risks.csv'));fwrite(delta,file.path(out,'joint_period_paired_differences.csv'))
-writeLines(c('Exploratory analysis added during Cancer submission preparation, 2026-10-17.',
+writeLines(c('Sensitivity analysis restricted by diagnosis period.',
  'All 12 named joint groups; five-year survivors; future three-year risks; diagnoses restricted to 2004-2015.',
  '1000 shared resamples of the full primary cohort; percentile pointwise intervals; no multiplicity correction.',
  'Paired differences preserve overlap. Period restriction changes case mix and is not independent validation.',

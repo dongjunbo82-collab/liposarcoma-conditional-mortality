@@ -14,8 +14,8 @@ ci_csv=subprocess.check_output([os.environ.get('RSCRIPT', 'Rscript'),'-e',
  'o<-0:1000;write.csv(data.frame(observed=o,lower=ifelse(o==0,0,qchisq(.025,2*o)/2),upper=qchisq(.975,2*(o+1))/2),stdout(),row.names=FALSE)'],text=True)
 count_ci=pd.read_csv(io.StringIO(ci_csv)).set_index('observed')
 
-P=Path(os.environ.get('LPS_OUTPUT_DIR', 'outputs/population_study')); O=P/'revision/smr';O.mkdir(exist_ok=True)
-rf=P/'revision/wonder_20261016/cdc_cardiovascular_reference_2009_2023.csv'
+P=Path(os.environ.get('LPS_OUTPUT_DIR', 'outputs/population_study')); O=P/'supporting/smr';O.mkdir(exist_ok=True)
+rf=P/'supporting/reference_rates/cdc_cardiovascular_reference_2009_2023.csv'
 rates=pd.read_csv(rf)
 lookup={(int(r.year),r.sex,85 if r.age_group=='85+ years' else int(r.age_group[:2])):r.rate_per_person_year for r in rates.itertuples()}
 x=pd.read_csv(P/'primary_analysis_cohort.csv',dtype={'patient_id':str}).merge(
@@ -115,7 +115,7 @@ audit={'cohort_n':len(x),'five_year_n':len(main),'cvd_deaths':int(main.observed.
  'person_years':main.person_years.sum(),'expected':main.expected.sum(),'min_feasible_months':int(main.feasible_months.min()),
  'fewer_than_12_feasible_months':int((main.feasible_months<12).sum()),'topcoded_diagnosis_age_n':int((main.diagnosis_age>=90).sum()),
  'calendar_reference_min':2009,'calendar_reference_max':2023,'intervals':'Poisson, conditional on expected counts',
- 'rate_validation_file':'../wonder_20261016/retrieval_validation.json'}
+ 'rate_validation_file':'../reference_rates/retrieval_validation.json'}
 (O/'analysis_audit.json').write_text(json.dumps(audit,indent=2),encoding='utf-8')
 print(pd.DataFrame(results).head(6).to_string(index=False))
 print(pd.DataFrame(sens).query('group=="Overall"').to_string(index=False))

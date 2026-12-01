@@ -22,7 +22,7 @@ def main():
     with urllib.request.urlopen(request,timeout=60) as response:content=response.read()
     (target/'seer_cod_recode.txt').write_bytes(content)
     if args.seer_only:return
-    target=base/'revision/wonder_20261016';target.mkdir(parents=True,exist_ok=True)
+    target=base/'supporting/reference_rates';target.mkdir(parents=True,exist_ok=True)
     for i,(db,span,ten) in enumerate([('D76','2009_2017',False),('D76','2009_2017',True),('D158','2018_2023',False),('D158','2018_2023',True)]):
         if i:time.sleep(16)
         xml=build_request(db,ten)

@@ -1,5 +1,5 @@
 suppressPackageStartupMessages({library(data.table);library(survival)})
-p<-Sys.getenv("LPS_OUTPUT_DIR", unset="outputs/population_study");out<-file.path(p,'revision');dir.create(out,recursive=TRUE,showWarnings=FALSE)
+p<-Sys.getenv("LPS_OUTPUT_DIR", unset="outputs/population_study");out<-file.path(p,'supporting');dir.create(out,recursive=TRUE,showWarnings=FALSE)
 # Reuse only the tested estimators, without rerunning the primary analysis.
 for(e in parse('analysis/population_primary.R'))if(is.call(e)&&identical(e[[1]],as.name('<-'))&&as.character(e[[2]])[1]%in%c('prep','calc'))eval(e)
 r<-fread(Sys.getenv("SEER_EXPORT", unset="inputs/seer_export.tsv"),colClasses='character');setnames(r,names(r),paste0('v',1:23))
@@ -21,7 +21,7 @@ x[,broad_resection:=strict_resection | (site=='Retroperitoneum' & surg_code%in%c
 x[,age5:=fifelse(age+5<65,'<65',fifelse(age+5<75,'65-74','75+'))]
 fwrite(x[,.(n=.N,five_year_survivors=sum(time>60)),by=.(site,year,surg_raw,surg_code,surgery,strict_resection,broad_resection)],file.path(out,'surgery_coding_audit.csv'))
 fwrite(x[,.(n=.N,five_year_survivors=sum(time>60)),by=surgery],file.path(out,'surgery_counts.csv'))
-cache<-list();add<-function(z,L,g,k,sc='Revision'){cc<-prep(z,L,g,k,sc);if(!is.null(cc))cache[[length(cache)+1]]<<-cc}
+cache<-list();add<-function(z,L,g,k,sc='Supporting'){cc<-prep(z,L,g,k,sc);if(!is.null(cc))cache[[length(cache)+1]]<<-cc}
 scenarios<-c('All-primary-sequences','Diagnosis-2004-2015','Non-distant','Unknown-as-cancer','Unknown-as-other','Midpoint-all-months','Myxoid-without-round-cell','Known-stage')
 for(sc in scenarios){
  z<-if(sc=='All-primary-sequences')copy(r)else copy(x)
@@ -53,9 +53,9 @@ B<-1000L;set.seed(20261009);boot<-array(NA_real_,c(length(cache),4,B))
 for(b in seq_len(B)){
  w<-tabulate(sample.int(N,N,replace=TRUE),nbins=N)
  boot[,,b]<-t(vapply(cache,function(cc)if(sum(w[cc$id])==0)rep(NA_real_,4)else calc(cc,w)[1:4],numeric(4)))
- if(b%%100==0)cat('Revision bootstrap',b,'/',B,'\n')
+ if(b%%100==0)cat('Supporting bootstrap',b,'/',B,'\n')
 }
 res<-rbindlist(lapply(seq_along(cache),function(i){cc<-cache[[i]];events<-tabulate(cc$event[cc$relative<=36],nbins=3);beyond<-sum(cc$relative>36);rbindlist(lapply(1:4,function(j){data.table(kind=cc$kind,group=cc$group,landmark=cc$L/12,n=cc$n,outcome=c('Cancer','Other','Unknown','Difference')[j],events=if(j<4)events[j]else NA_integer_,cancer_events=events[1],other_events=events[2],beyond=beyond,sparse20=cc$n<100 || min(events[1:2])<20 || beyond<20,sparse10=cc$n<100 || min(events[1:2])<10 || beyond<20,estimate=point[i,j],lower=quantile(boot[i,j,],.025,na.rm=TRUE),upper=quantile(boot[i,j,],.975,na.rm=TRUE),valid_bootstrap=sum(is.finite(boot[i,j,])))}))}))
-fwrite(res,file.path(out,'revision_conditional_risks.csv'));saveRDS(boot,file.path(out,'bootstrap.rds'))
+fwrite(res,file.path(out,'treatment_sensitivity_risks.csv'));saveRDS(boot,file.path(out,'bootstrap.rds'))
 writeLines(c(paste('Independent survfit validation maximum absolute error',maxerr),'Existing sensitivity point estimates reproduced within 1e-10.','1000 shared patient bootstrap resamples of eligible all-sequence universe; seed 20261009.','Exploratory descriptive extension. Pointwise intervals, no formal multiple pairwise testing.','Surgery codes 30/40/60 for strict retroperitoneal resection; specified excision/resection/amputation codes for extremity.','Broad retroperitoneal sensitivity adds 20-27 and 50; no inference about margins or curative intent.',capture.output(sessionInfo())),file.path(out,'verification.txt'))
 print(res[landmark==5 & kind%chin%c('Surgery','Resected nonmetastatic') & outcome!='Unknown']);cat('COMPLETE\n')

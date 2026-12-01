@@ -5,7 +5,7 @@ The repository supplies query code, not reference datasets. Local files expected
 - `survivorship/seer_cod_recode.txt` under `LPS_OUTPUT_DIR`: official SEER COD
   recode definition dated 03/01/2018, downloaded from
   https://seer.cancer.gov/codrecode/1969_d03012018/index.txt .
-- `revision/wonder_20261016/`: CDC WONDER XML responses and the CSV created by
+- `supporting/reference_rates/`: CDC WONDER XML responses and the CSV created by
   `validate_wonder_reference.py`. That validator checks completeness, uniqueness,
   positive denominators and that deaths/population reproduce reported rates.
 

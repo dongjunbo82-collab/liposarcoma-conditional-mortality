@@ -1,6 +1,8 @@
-# Complete histology-site display; no outcome-based selection.
+# Figure S1. Complete conditional mortality profiles by survival landmark.
 suppressPackageStartupMessages({library(data.table);library(ggplot2)})
 p <- Sys.getenv("LPS_OUTPUT_DIR", unset="outputs/population_study")
+dest <- file.path(p, 'figures')
+dir.create(dest, recursive = TRUE, showWarnings = FALSE)
 d <- fread(file.path(p,'primary_conditional_risks.csv'))
 z <- d[horizon==3 & kind=='Subtype x site' & outcome %chin% c('Cancer','Other')]
 # Fixed string splitting avoids regular-expression ambiguity in group labels.
@@ -21,10 +23,10 @@ f <- ggplot(z,aes(landmark,100*estimate,colour=outcome,shape=outcome))+
  theme_classic(base_size=8,base_family='Arial')+
  theme(legend.position='bottom',strip.background=element_blank(),strip.text=element_text(face='bold',size=8),
  strip.placement='outside',plot.caption=element_text(hjust=0,size=7),legend.text=element_text(size=7),panel.spacing=grid::unit(.7,'lines'))
-ggsave(file.path(p,'figure1_conditional_profiles.png'),f,width=183,height=195,units='mm',dpi=400)
-ggsave(file.path(p,'figure1_conditional_profiles.svg'),f,width=183,height=195,units='mm',device=svglite::svglite)
-fwrite(z,file.path(p,'revision/focus/figure1_source.csv'))
-# Figure 2 retains the age evidence but makes the subset relationship explicit.
+ggsave(file.path(dest,'figure_s1.png'),f,width=183,height=195,units='mm',dpi=400)
+ggsave(file.path(dest,'figure_s1.svg'),f,width=183,height=195,units='mm',device=svglite::svglite)
+fwrite(z,file.path(dest,'figure_s1_source.csv'))
+# Figure 2. Conditional mortality by attained age.
 d<-fread(file.path(p,'survivorship/conditional_cause_age_risks.csv'))
 z<-d[scheme=='Detailed' & landmark==5 & kind %chin% c('Overall','Attained age') & outcome %chin% c('SEER-attributed cancer','All other attributed','Cardiovascular','Malignant-coded other death')]
 z[,group:=factor(group,levels=c('Overall','<65','65-74','75+'))]
@@ -37,6 +39,7 @@ f<-ggplot(z,aes(group,100*estimate))+geom_errorbar(aes(ymin=100*lower,ymax=100*u
  subtitle='Overall n = 5,980; <65: n = 3,368; 65-74: n = 1,473; 75+: n = 1,139',
  caption='C and D are selected components of B: do not add them to B. Other components are not plotted.\nPointwise 95% bootstrap intervals. Five-year survival does not establish disease-free status.')+
  theme_classic(base_size=9,base_family='Arial')+theme(strip.background=element_blank(),strip.text=element_text(face='bold',size=8),legend.position='bottom',plot.subtitle=element_text(size=8),plot.caption=element_text(hjust=0,size=7))
-ggsave(file.path(p,'figure3_survivorship_age.png'),f,width=183,height=145,units='mm',dpi=400)
-ggsave(file.path(p,'figure3_survivorship_age.svg'),f,width=183,height=145,units='mm',device=svglite::svglite)
-fwrite(z,file.path(p,'revision/focus/figure2_source.csv'))
+ggsave(file.path(dest,'figure_2.png'),f,width=183,height=145,units='mm',dpi=400)
+ggsave(file.path(dest,'figure_2.svg'),f,width=183,height=145,units='mm',device=svglite::svglite)
+ggsave(file.path(dest,'figure_2.tiff'),f,width=183,height=145,units='mm',dpi=600,compression='lzw')
+fwrite(z,file.path(dest,'figure_2_source.csv'))

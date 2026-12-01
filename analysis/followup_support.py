@@ -32,5 +32,5 @@ for age in ['<65','65-74','75+']:
  m=(d.age+5<65) if age=='<65' else ((d.age+5>=65)&(d.age+5<75)) if age=='65-74' else (d.age+5>=75)
  rows.append(dict(kind='Attained age',group=age,landmark=5,horizon=3,**counts(d[m],5,3)))
 
-Q=P/'revision/focus';Q.mkdir(parents=True,exist_ok=True)
+Q=P/'supporting/followup';Q.mkdir(parents=True,exist_ok=True)
 pd.DataFrame(rows).to_csv(Q/'followup_accounting.csv',index=False)

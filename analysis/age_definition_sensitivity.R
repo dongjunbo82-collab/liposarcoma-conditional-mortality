@@ -1,6 +1,6 @@
 suppressPackageStartupMessages({library(data.table);library(survival);library(splines)})
 P<-Sys.getenv("LPS_OUTPUT_DIR", unset="outputs/population_study")
-out<-file.path(P,'revision');x<-fread(file.path(P,'primary_analysis_cohort.csv'),colClasses=c(patient_id='character'))
+out<-file.path(P,'supporting');x<-fread(file.path(P,'primary_analysis_cohort.csv'),colClasses=c(patient_id='character'))
 m<-fread(file.path(P,'survivorship/local_patient_event_mapping.csv'),colClasses=c(patient_id='character'))
 stopifnot(!anyDuplicated(x$patient_id),identical(x$patient_id,m$patient_id))
 x[,detailed:=m$detailed]

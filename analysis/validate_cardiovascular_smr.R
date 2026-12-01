@@ -1,10 +1,10 @@
 # Independent half-month-grid integration. All primary age/calendar discontinuities
 # lie on this grid; numerical quadrature is exact for these piecewise rates.
 suppressPackageStartupMessages(library(data.table))
-p<-Sys.getenv("LPS_OUTPUT_DIR", unset="outputs/population_study");o<-file.path(p,'revision/smr')
+p<-Sys.getenv("LPS_OUTPUT_DIR", unset="outputs/population_study");o<-file.path(p,'supporting/smr')
 x<-fread(file.path(p,'primary_analysis_cohort.csv'),colClasses=c(patient_id='character'))[time>60]
 m<-fread(file.path(p,'survivorship/local_patient_event_mapping.csv'),colClasses=c(patient_id='character'))
-x<-merge(x,m,by='patient_id');r<-fread(file.path(p,'revision/wonder_20261016/cdc_cardiovascular_reference_2009_2023.csv'))
+x<-merge(x,m,by='patient_id');r<-fread(file.path(p,'supporting/reference_rates/cdc_cardiovascular_reference_2009_2023.csv'))
 r[,age0:=as.integer(sub('[-+].*','',age_group))]
 rates<-setNames(r$rate_per_person_year,paste(r$year,r$sex,r$age0,sep='|'))
 ev<-numeric(nrow(x));py<-numeric(nrow(x))
